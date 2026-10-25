@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Local settings and generated presentation files
+.env
+.env.*
+!.env.example
+tmp/
+output/
+__pycache__/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

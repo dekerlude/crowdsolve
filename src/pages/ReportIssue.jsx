@@ -1,133 +1,41 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { currentUser } from '../data/residents';
+import { useAppStore } from '../store/useAppStore';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
+import TextArea from '../components/common/TextArea';
+import Select from '../components/common/Select';
+import PageHeader from '../components/common/PageHeader';
+import Icon from '../components/common/Icon';
 
-export default function ReportIssue({ setIssues }) {
-  const navigate = useNavigate();
-  
-  const [formData, setFormData] = useState({
-    title: '',
-    category: 'Water',
-    location: '',
-    description: '',
-    severity: 'Medium'
-  });
-
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+export default function ReportIssue() {
+  const addIssue = useAppStore(state => state.addIssue); const issues = useAppStore(state => state.issues);
+  const { user } = useAuth(); const toast = useToast(); const navigate = useNavigate();
+  const [values, setValues] = useState({ title: '', category: 'Water', location: '', description: '', severity: 'Medium' });
+  const [errors, setErrors] = useState({}); const [image, setImage] = useState('');
+  const similar = useMemo(() => values.title.length > 2 ? issues.filter(item => item.title.toLowerCase().includes(values.title.toLowerCase().slice(0, 4))).slice(0, 3) : [], [values.title, issues]);
+  const change = event => setValues({ ...values, [event.target.name]: event.target.value });
+  const submit = async event => {
+    event.preventDefault();
+    const nextErrors = {};
+    if (values.title.trim().length < 5) nextErrors.title = 'Use at least 5 characters.';
+    if (values.location.trim().length < 2) nextErrors.location = 'Enter where the issue is.';
+    if (values.description.trim().length < 10) nextErrors.description = 'Please add at least 10 characters of detail.';
+    setErrors(nextErrors); if (Object.keys(nextErrors).length) return;
+    await addIssue({ id: `issue-${Date.now()}`, ...values, title: values.title.trim(), description: values.description.trim(), location: values.location.trim(), image, status: 'Reported', upvotes: 0, upvotedBy: [], commentList: [], timeline: [{ status: 'Reported', changedAt: new Date().toISOString(), changedBy: user.name }], reportedBy: user.id, createdAt: new Date().toISOString() });
+    toast('Issue reported'); navigate('/issues');
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    
-    // Create new issue object
-    const newIssue = {
-      id: `issue-${Date.now()}`,
-      title: formData.title,
-      category: formData.category,
-      location: formData.location,
-      description: formData.description,
-      severity: formData.severity,
-      status: 'Reported',
-      upvotes: 0,
-      comments: 0,
-      reportedBy: currentUser.id,
-      createdAt: new Date().toISOString()
-    };
-
-    // Add to global state
-    setIssues(prev => [newIssue, ...prev]);
-    
-    // Navigate back to issues list
-    navigate('/issues');
-  };
-
-  return (
-    <div>
-      <div className="mb-4" style={{ paddingTop: '16px' }}>
-        <h2 className="display-large" style={{ fontSize: '2.5rem' }}>Report an Issue</h2>
-      </div>
-      
-      <Card>
-        <form onSubmit={handleSubmit}>
-          <Input 
-            label="Issue Title"
-            type="text" 
-            name="title" 
-            value={formData.title}
-            onChange={handleChange}
-            required 
-            placeholder="E.g., Water leaking in basement"
-          />
-
-          <div className="md3-input-group">
-            <label className="md3-input-label">Category</label>
-            <select 
-              name="category" 
-              className="md3-input"
-              value={formData.category}
-              onChange={handleChange}
-            >
-              <option value="Water">Water</option>
-              <option value="Electricity">Electricity</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Cleanliness">Cleanliness</option>
-              <option value="Parking">Parking</option>
-              <option value="Security">Security</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-
-          <Input 
-            label="Location"
-            type="text" 
-            name="location" 
-            value={formData.location}
-            onChange={handleChange}
-            required 
-            placeholder="E.g., Block B Parking"
-          />
-
-          <div className="md3-input-group">
-            <label className="md3-input-label">Description</label>
-            <textarea 
-              name="description" 
-              className="md3-input" 
-              rows="4"
-              style={{ height: 'auto', paddingTop: '16px', paddingBottom: '16px' }}
-              value={formData.description}
-              onChange={handleChange}
-              required
-              placeholder="Describe the problem in detail..."
-            ></textarea>
-          </div>
-
-          <div className="md3-input-group">
-            <label className="md3-input-label">Severity</label>
-            <select 
-              name="severity" 
-              className="md3-input"
-              value={formData.severity}
-              onChange={handleChange}
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-            </select>
-          </div>
-
-          <div className="flex gap-4 mt-4">
-            <Button type="submit" variant="primary">Submit Issue</Button>
-            <Button type="button" variant="outline" onClick={() => navigate('/issues')}>Cancel</Button>
-          </div>
-        </form>
-      </Card>
-    </div>
-  );
+  return <><PageHeader title="Let’s make it better." description="Tell us what needs attention. Your report is the first step toward a solution." eyebrow="REPORT AN ISSUE" /><div className="form-layout"><Card><h2 className="form-section-title">The details that make a difference</h2><form onSubmit={submit} noValidate>
+    <Input label="Issue title" name="title" value={values.title} onChange={change} required placeholder="E.g. Water leaking in basement" />{errors.title && <p className="field-error">{errors.title}</p>}
+    {similar.length > 0 && <div className="similar-box"><strong>Similar issues</strong>{similar.map(item => <div key={item.id}><a href={`/issues/${item.id}`}>{item.title}</a> · {item.status}</div>)}</div>}
+    <Select label="Category" name="category" value={values.category} onChange={change}>{['Water', 'Electricity', 'Maintenance', 'Cleanliness', 'Parking', 'Security', 'Other'].map(value => <option key={value}>{value}</option>)}</Select>
+    <Input label="Location" name="location" value={values.location} onChange={change} required placeholder="E.g. Block B parking" />{errors.location && <p className="field-error">{errors.location}</p>}
+    <TextArea label="Description" name="description" value={values.description} onChange={change} required placeholder="Describe the problem in detail..." />{errors.description && <p className="field-error">{errors.description}</p>}
+    <Select label="Severity" name="severity" value={values.severity} onChange={change}>{['Low', 'Medium', 'High'].map(value => <option key={value}>{value}</option>)}</Select>
+    <div className="md3-input-group"><label className="md3-input-label" htmlFor="issue-image">Add a photo (optional)</label><input id="issue-image" type="file" accept="image/*" onChange={event => { const file = event.target.files[0]; if (file) setImage(URL.createObjectURL(file)); }} />{image && <img className="image-preview" src={image} alt="Issue preview" />}</div>
+    <div className="flex gap-4"><Button type="submit" variant="primary">Submit Issue</Button><Button type="button" variant="outline" onClick={() => navigate('/issues')}>Cancel</Button></div>
+  </form></Card><aside className="form-guide"><Icon name="leaf" size={28} /><h3>A good report goes a long way.</h3><p>Help your community understand the problem and find a solution faster.</p><ul><li>Give your issue a clear, specific title.</li><li>Include the block, floor, or nearby landmark.</li><li>Add a photo if it helps explain the problem.</li><li>Check similar issues before creating a new one.</li></ul><p>You can follow status updates from the issue details page.</p></aside></div></>;
 }

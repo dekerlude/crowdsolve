@@ -1,0 +1,359 @@
+{
+  "issues": [
+    {
+      "id": "issue-001",
+      "title": "Water Leakage Near Parking",
+      "category": "Water",
+      "description": "Water is leaking near the Block B parking entrance. It is creating a puddle.",
+      "location": "Block B Parking",
+      "severity": "High",
+      "status": "In Progress",
+      "upvotes": 24,
+      "commentList": [
+        {
+          "id": "c1",
+          "authorName": "Rahul Verma",
+          "content": "I almost slipped there yesterday!"
+        },
+        {
+          "id": "c2",
+          "authorName": "Aarti Sharma",
+          "content": "Maintenance team is checking it."
+        }
+      ],
+      "reportedBy": "user-002",
+      "createdAt": "2026-08-19T10:30:00"
+    },
+    {
+      "id": "issue-002",
+      "title": "Corridor Light Broken",
+      "category": "Electricity",
+      "description": "The light on the 3rd floor corridor in Block A is flickering and sometimes completely off.",
+      "location": "Block A, 3rd Floor",
+      "severity": "Low",
+      "status": "Reported",
+      "upvotes": 5,
+      "commentList": [
+        {
+          "id": "c3",
+          "authorName": "Simran Kaur",
+          "content": "It's really dark at night."
+        }
+      ],
+      "reportedBy": "user-003",
+      "createdAt": "2026-08-20T08:15:00"
+    },
+    {
+      "id": "issue-003",
+      "title": "Lift making noise",
+      "category": "Maintenance",
+      "location": "Block A, Lift 1",
+      "description": "Residents hear a loud grinding sound between floors.",
+      "severity": "High",
+      "status": "Resolved",
+      "upvotes": 2,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-001",
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    },
+    {
+      "id": "issue-004",
+      "title": "Garbage near entrance",
+      "category": "Cleanliness",
+      "location": "Block C Entrance",
+      "description": "Waste bags have been left beside the entrance since yesterday.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 3,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-002",
+      "createdAt": "2026-10-02T09:00:00.000Z"
+    },
+    {
+      "id": "issue-005",
+      "title": "Parking gate not closing",
+      "category": "Security",
+      "location": "Main Gate",
+      "description": "The vehicle gate stays open after cars pass through.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 4,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-003",
+      "createdAt": "2026-10-03T09:00:00.000Z"
+    },
+    {
+      "id": "issue-006",
+      "title": "Low water pressure",
+      "category": "Water",
+      "location": "Block C, 2nd Floor",
+      "description": "Water pressure is very low in the morning.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 5,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-001",
+      "createdAt": "2026-10-04T09:00:00.000Z"
+    },
+    {
+      "id": "issue-007",
+      "title": "Broken garden tap",
+      "category": "Water",
+      "location": "Central Garden",
+      "description": "The outdoor tap is dripping continuously.",
+      "severity": "High",
+      "status": "Reported",
+      "upvotes": 6,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-002",
+      "createdAt": "2026-10-05T09:00:00.000Z"
+    },
+    {
+      "id": "issue-008",
+      "title": "Pothole by clubhouse",
+      "category": "Maintenance",
+      "location": "Clubhouse Road",
+      "description": "A deep pothole is difficult to see after dark.",
+      "severity": "Medium",
+      "status": "Resolved",
+      "upvotes": 7,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-003",
+      "createdAt": "2026-10-06T09:00:00.000Z"
+    },
+    {
+      "id": "issue-009",
+      "title": "Flickering lobby light",
+      "category": "Electricity",
+      "location": "Block B Lobby",
+      "description": "The lobby light flickers throughout the evening.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 8,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-001",
+      "createdAt": "2026-10-07T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0010",
+      "title": "Playground slide needs repair",
+      "category": "Maintenance",
+      "location": "Children’s Park",
+      "description": "A loose panel on the slide could be unsafe for children.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 9,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-002",
+      "createdAt": "2026-10-08T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0011",
+      "title": "Stray dog near parking",
+      "category": "Security",
+      "location": "Block A Parking",
+      "description": "A stray dog has been sleeping near the vehicle ramp.",
+      "severity": "High",
+      "status": "Reported",
+      "upvotes": 10,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-003",
+      "createdAt": "2026-10-09T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0012",
+      "title": "Dry leaves on walkway",
+      "category": "Cleanliness",
+      "location": "Garden Walkway",
+      "description": "Leaves are covering the walking path after the storm.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 11,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-001",
+      "createdAt": "2026-10-10T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0013",
+      "title": "Water pooling by lift",
+      "category": "Water",
+      "location": "Block B, Ground Floor",
+      "description": "Water is collecting near the ground-floor lift.",
+      "severity": "Medium",
+      "status": "Resolved",
+      "upvotes": 12,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-002",
+      "createdAt": "2026-10-11T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0014",
+      "title": "Basement light is out",
+      "category": "Electricity",
+      "location": "Basement Level 1",
+      "description": "The light near parking space 18 is not working.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 13,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-003",
+      "createdAt": "2026-10-12T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0015",
+      "title": "Loose railing",
+      "category": "Maintenance",
+      "location": "Block C Staircase",
+      "description": "The handrail on the third floor moves when used.",
+      "severity": "High",
+      "status": "Reported",
+      "upvotes": 14,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-001",
+      "createdAt": "2026-10-13T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0016",
+      "title": "Unmarked visitor vehicle",
+      "category": "Security",
+      "location": "Visitor Parking",
+      "description": "A vehicle has been parked in the visitor area for several days.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 15,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-002",
+      "createdAt": "2026-10-14T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0017",
+      "title": "Overflowing recycling bin",
+      "category": "Cleanliness",
+      "location": "Block A Service Area",
+      "description": "The recycling bin is full and needs collection.",
+      "severity": "Medium",
+      "status": "Reported",
+      "upvotes": 16,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-003",
+      "createdAt": "2026-10-15T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0018",
+      "title": "Leaking sprinkler",
+      "category": "Water",
+      "location": "South Lawn",
+      "description": "The garden sprinkler leaks even when switched off.",
+      "severity": "Medium",
+      "status": "Resolved",
+      "upvotes": 17,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-001",
+      "createdAt": "2026-10-16T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0019",
+      "title": "Gym fan not working",
+      "category": "Electricity",
+      "location": "Clubhouse Gym",
+      "description": "The ceiling fan in the gym does not turn on.",
+      "severity": "High",
+      "status": "Reported",
+      "upvotes": 18,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-002",
+      "createdAt": "2026-10-17T09:00:00.000Z"
+    },
+    {
+      "id": "issue-0020",
+      "title": "Loose paving stones",
+      "category": "Maintenance",
+      "location": "North Entrance",
+      "description": "Several paving stones are loose near the north entrance.",
+      "severity": "Medium",
+      "status": "Under Review",
+      "upvotes": 19,
+      "upvotedBy": [],
+      "commentList": [],
+      "reportedBy": "user-003",
+      "createdAt": "2026-10-18T09:00:00.000Z",
+      "timeline": [
+        {
+          "status": "Under Review",
+          "changedAt": "2026-10-23T06:34:58.573Z",
+          "changedBy": "CrowdSolve Admin"
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "id": "post-001",
+      "authorId": "user-003",
+      "authorName": "Rahul Verma",
+      "authorBlock": "A",
+      "content": "Does anyone know when the gym closes today? I heard they were changing the timings.",
+      "category": "General",
+      "likes": 12,
+      "commentList": [
+        {
+          "id": "c1",
+          "authorName": "Simran Kaur",
+          "content": "It closes at 10 PM now."
+        },
+        {
+          "id": "c2",
+          "authorName": "Rahul Verma",
+          "content": "Thanks!"
+        }
+      ],
+      "createdAt": "2026-08-20T17:30:00"
+    },
+    {
+      "id": "post-002",
+      "authorId": "user-002",
+      "authorName": "Aarti Sharma",
+      "authorBlock": "B",
+      "content": "Found a set of keys near the children's park. Left them with the main gate security.",
+      "category": "Lost & Found",
+      "likes": 34,
+      "commentList": [
+        {
+          "id": "c3",
+          "authorName": "Neha Gupta",
+          "content": "Those might be mine, checking now!"
+        }
+      ],
+      "createdAt": "2026-08-20T14:20:00"
+    },
+    {
+      "id": "XmTrNFM7nxQ",
+      "authorId": "user-001",
+      "authorName": "arpit",
+      "authorBlock": "B",
+      "content": "wushang clan",
+      "category": "Help",
+      "likes": 0,
+      "commentList": [],
+      "createdAt": "2026-10-22T13:37:12.188Z"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

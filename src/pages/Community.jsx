@@ -1,211 +1,102 @@
-import { useState } from 'react';
-import { currentUser } from '../data/residents';
+import { useMemo, useState } from 'react';
+import { useAppStore } from '../store/useAppStore';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import useDebounce from '../hooks/useDebounce';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import Avatar from '../components/common/Avatar';
 import CategoryBadge from '../components/common/CategoryBadge';
-import Input from '../components/common/Input';
+import ConfirmModal from '../components/common/ConfirmModal';
+import AdminEditModal from '../components/common/AdminEditModal';
+import CommentSection from '../components/common/CommentSection';
+import PageHeader from '../components/common/PageHeader';
+import Icon from '../components/common/Icon';
 
-export default function Community({ posts, setPosts }) {
+const categories = ['All', 'General', 'Help', 'Lost & Found', 'Recommendation', 'Buy/Sell', 'Other'];
+
+export default function Community() {
+  const posts = useAppStore(state => state.posts);
+  const addPost = useAppStore(state => state.addPost);
+  const updatePost = useAppStore(state => state.updatePost);
+  const deletePost = useAppStore(state => state.deletePost);
+  const { user, role } = useAuth();
+  const toast = useToast();
   const [filter, setFilter] = useState('All');
-  const [newPostContent, setNewPostContent] = useState('');
-  const [newPostCategory, setNewPostCategory] = useState('General');
-  
-  // Local state for comments
-  const [expandedComments, setExpandedComments] = useState({});
-  const [commentInputs, setCommentInputs] = useState({});
+  const [content, setContent] = useState('');
+  const [category, setCategory] = useState('General');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [commentId, setCommentId] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const query = useDebounce(search);
 
-  const handleLike = (postId) => {
-    setPosts(posts.map(post => {
-      if (post.id === postId) {
-        const isLiked = post.likedByMe;
-        return { 
-          ...post, 
-          likes: isLiked ? post.likes - 1 : post.likes + 1,
-          likedByMe: !isLiked
-        };
-      }
-      return post;
-    }));
-  };
-  
-  const toggleComments = (postId) => {
-    setExpandedComments(prev => ({
-      ...prev,
-      [postId]: !prev[postId]
-    }));
+  const filtered = useMemo(() => posts.filter(post =>
+    (filter === 'All' || post.category === filter)
+    && `${post.content} ${post.authorName}`.toLowerCase().includes(query.toLowerCase())
+  ), [posts, filter, query]);
+  const shown = filtered.slice(0, page * 5);
+
+  const like = async (post) => {
+    const users = post.likedBy || (post.likedByMe ? [user.id] : []);
+    const liked = users.includes(user.id);
+    await updatePost({
+      ...post,
+      likedBy: liked ? users.filter(id => id !== user.id) : [...users, user.id],
+      likes: Math.max(0, post.likes + (liked ? -1 : 1))
+    });
+    toast(liked ? 'Like removed' : 'Post liked');
   };
 
-  const handleCommentChange = (postId, text) => {
-    setCommentInputs(prev => ({
-      ...prev,
-      [postId]: text
-    }));
+  const createPost = async (event) => {
+    event.preventDefault();
+    if (content.trim().length < 5) return;
+    await addPost({ id: `post-${Date.now()}`, authorId: user.id, authorName: user.name, authorBlock: user.block, content: content.trim(), category, likes: 0, commentList: [], createdAt: new Date().toISOString() });
+    setContent('');
+    toast('Post published');
   };
 
-  const handleCommentSubmit = (postId, e) => {
-    e.preventDefault();
-    const text = commentInputs[postId];
-    if (!text || !text.trim()) return;
-
-    setPosts(posts.map(post => {
-      if (post.id === postId) {
-        const newComment = {
-          id: `comment-${Date.now()}`,
-          authorName: currentUser.name,
-          content: text.trim(),
-          createdAt: new Date().toISOString()
-        };
-        const currentCommentsList = post.commentList || [];
-        return {
-          ...post,
-          commentList: [...currentCommentsList, newComment]
-        };
-      }
-      return post;
-    }));
-    
-    // Clear input
-    setCommentInputs(prev => ({
-      ...prev,
-      [postId]: ''
-    }));
+  const addComment = async (post, text) => {
+    await updatePost({ ...post, commentList: [...(post.commentList || []), { id: `comment-${Date.now()}`, authorName: user.name, content: text, createdAt: new Date().toISOString() }] });
+    toast('Comment added');
   };
 
-  const handlePostSubmit = (e) => {
-    e.preventDefault();
-    if (!newPostContent.trim()) return;
-
-    const newPost = {
-      id: `post-${Date.now()}`,
-      authorId: currentUser.id,
-      authorName: currentUser.name,
-      authorBlock: currentUser.block,
-      content: newPostContent,
-      category: newPostCategory,
-      likes: 0,
-      comments: 0,
-      commentList: [],
-      createdAt: new Date().toISOString()
-    };
-
-    setPosts([newPost, ...posts]);
-    setNewPostContent('');
+  const editComment = async (post, commentIdToEdit, nextText) => {
+    await updatePost({ ...post, commentList: (post.commentList || []).map(comment => comment.id === commentIdToEdit ? { ...comment, content: nextText } : comment) });
+    toast('Comment updated');
   };
 
-  const filteredPosts = filter === 'All' 
-    ? posts 
-    : posts.filter(post => post.category === filter);
+  const deleteComment = async (post, commentIdToDelete) => {
+    await updatePost({ ...post, commentList: (post.commentList || []).filter(comment => comment.id !== commentIdToDelete) });
+    toast('Comment deleted');
+  };
 
-  const categories = ['All', 'General', 'Help', 'Lost & Found', 'Recommendation', 'Buy/Sell', 'Other'];
-
-  return (
-    <div style={{ position: 'relative' }}>
-      <div className="mb-4" style={{ paddingTop: '16px' }}>
-        <h2 className="display-large" style={{ fontSize: '2.5rem' }}>Community</h2>
-      </div>
-
-      <Card>
-        <form onSubmit={handlePostSubmit}>
-          <div className="md3-input-group">
-            <textarea 
-              className="md3-input" 
-              rows="3" 
-              style={{ height: 'auto', paddingTop: '16px', paddingBottom: '16px' }}
-              placeholder="What is happening in the community?"
-              value={newPostContent}
-              onChange={(e) => setNewPostContent(e.target.value)}
-            ></textarea>
-          </div>
-          
-          <div className="flex justify-between items-center mt-2">
-            <select 
-              className="md3-input" 
-              style={{ width: 'auto', height: '40px', padding: '0 16px', marginTop: 0 }}
-              value={newPostCategory}
-              onChange={(e) => setNewPostCategory(e.target.value)}
-            >
-              {categories.filter(c => c !== 'All').map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-            <Button type="submit" variant="primary" disabled={!newPostContent.trim()}>
-              Post
-            </Button>
-          </div>
-        </form>
+  return <>
+    <PageHeader title="Good neighbors start here." description="A place for everyday conversations, helping hands, and shared ideas." eyebrow="THE COMMUNITY BOARD" />
+    <Card className="compose-card">
+      <div className="compose-heading"><Avatar name={user.name} size={42} /><div><strong>What’s on your mind, {user.name.split(' ')[0]}?</strong><p>Share something with your neighborhood.</p></div></div>
+      <form onSubmit={createPost}><textarea className="md3-input" rows="3" aria-label="Write a community post" placeholder="A recommendation, a question, or a little good news…" value={content} onChange={event => setContent(event.target.value)} /><div className="flex justify-between items-center mt-2"><select className="md3-input compact-select" aria-label="Post category" value={category} onChange={event => setCategory(event.target.value)}>{categories.filter(item => item !== 'All').map(item => <option key={item}>{item}</option>)}</select><Button type="submit" variant="primary" disabled={content.trim().length < 5}>Share post<Icon name="arrow" size={16} /></Button></div></form>
+    </Card>
+    <input className="md3-input mb-4" aria-label="Search community" placeholder="Search posts" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} />
+    <div className="filter-row mb-4">{categories.map(item => <Button key={item} variant={filter === item ? 'tonal' : 'outline'} onClick={() => { setFilter(item); setPage(1); }}>{item}</Button>)}</div>
+    {!shown.length && <Card className="text-center">No posts match your search.</Card>}
+    {shown.map(post => (
+      <Card key={post.id}>
+        <div className="flex justify-between items-center mb-4"><div className="flex items-center gap-4"><Avatar name={post.authorName} size={40} /><div><strong>{post.authorName}</strong><div className="label-medium text-on-surface-variant">Block {post.authorBlock}</div></div></div><small>{new Date(post.createdAt).toLocaleDateString()}</small></div>
+        <p className="body-large mb-4">{post.content}</p>
+        <div className="mb-4"><CategoryBadge category={post.category} /></div>
+        <div className="flex gap-4">
+          <Button variant={(post.likedBy || []).includes(user.id) ? 'tonal' : 'outline'} onClick={() => like(post)} aria-label="Like post"><Icon name="heart" size={16} />{post.likes}</Button>
+          <Button variant="outline" onClick={() => setCommentId(commentId === post.id ? null : post.id)} aria-label="Show comments"><Icon name="chat" size={16} />{post.commentList?.length || 0}</Button>
+          {role === 'Admin' && <Button variant="outline" onClick={() => setEditTarget(post)}>Edit</Button>}
+          {(role === 'Admin' || post.authorId === user.id) && <Button variant="outline" onClick={() => setDeleteTarget(post)}>Delete</Button>}
+        </div>
+        {commentId === post.id && <CommentSection comments={post.commentList || []} onAdd={text => addComment(post, text)} canManage={role === 'Admin'} onEdit={(id, text) => editComment(post, id, text)} onDelete={id => deleteComment(post, id)} />}
       </Card>
-
-      <div className="mb-4 flex gap-2" style={{ overflowX: 'auto', paddingBottom: '16px' }}>
-        {categories.map(cat => (
-          <Button 
-            key={cat}
-            variant={filter === cat ? 'tonal' : 'outline'}
-            onClick={() => setFilter(cat)}
-            style={{ whiteSpace: 'nowrap' }}
-          >
-            {cat}
-          </Button>
-        ))}
-      </div>
-
-      <div>
-        {filteredPosts.length === 0 ? (
-          <Card className="text-center">
-            <p className="body-large text-on-surface-variant" style={{ padding: '24px 0' }}>No posts found in this category.</p>
-          </Card>
-        ) : (
-          filteredPosts.map(post => (
-            <Card key={post.id} interactive={true}>
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-4">
-                  <Avatar name={post.authorName} size={40} />
-                  <div>
-                    <h4 className="title-large" style={{ fontSize: '1rem', margin: 0 }}>{post.authorName}</h4>
-                    <span className="label-medium text-on-surface-variant">Block {post.authorBlock}</span>
-                  </div>
-                </div>
-                <small className="label-medium text-on-surface-variant">{new Date(post.createdAt).toLocaleDateString()}</small>
-              </div>
-              <p className="body-large mb-4">{post.content}</p>
-              <div className="mb-4">
-                <CategoryBadge category={post.category} />
-              </div>
-              <div className="flex items-center gap-4">
-                <Button 
-                  variant={post.likedByMe ? 'primary' : 'outline'}
-                  onClick={() => handleLike(post.id)}
-                >
-                  {post.likedByMe ? '❤️' : '🤍'} {post.likes}
-                </Button>
-                <Button variant="outline" onClick={() => toggleComments(post.id)}>
-                  💬 {post.commentList?.length || 0}
-                </Button>
-              </div>
-              
-              {expandedComments[post.id] && (
-                <div className="mt-4" style={{ borderTop: '1px solid var(--md-outline)', paddingTop: '16px' }}>
-                  {(post.commentList || []).map(comment => (
-                    <div key={comment.id} className="mb-2">
-                      <strong>{comment.authorName}</strong>: {comment.content}
-                    </div>
-                  ))}
-                  
-                  <form onSubmit={(e) => handleCommentSubmit(post.id, e)} className="flex gap-2 mt-4 items-center">
-                    <Input 
-                      placeholder="Write a comment..." 
-                      value={commentInputs[post.id] || ''} 
-                      onChange={(e) => handleCommentChange(post.id, e.target.value)}
-                      style={{ marginBottom: 0, height: '40px' }}
-                    />
-                    <Button type="submit" variant="tonal">Send</Button>
-                  </form>
-                </div>
-              )}
-            </Card>
-          ))
-        )}
-      </div>
-    </div>
-  );
+    ))}
+    {editTarget && <AdminEditModal title="Edit community post" values={{ content: editTarget.content, category: editTarget.category }} fields={[{ name: 'content', label: 'Post content', type: 'textarea' }, { name: 'category', label: 'Category', type: 'select', options: categories.filter(item => item !== 'All') }]} onCancel={() => setEditTarget(null)} onSave={async values => { await updatePost({ ...editTarget, ...values }); setEditTarget(null); toast('Post updated'); }} />}
+    {deleteTarget && <ConfirmModal title="Delete this post?" message="This post and its comments will be removed." onCancel={() => setDeleteTarget(null)} onConfirm={async () => { await deletePost(deleteTarget.id); setDeleteTarget(null); toast('Post deleted'); }} />}
+    {shown.length < filtered.length && <div className="text-center mb-4"><Button variant="outline" onClick={() => setPage(page + 1)}>Load more posts</Button></div>}
+  </>;
 }

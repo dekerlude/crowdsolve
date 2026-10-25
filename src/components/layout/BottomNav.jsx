@@ -1,28 +1,17 @@
 import { NavLink } from 'react-router-dom';
+import Icon from '../common/Icon';
+import { navigation } from './navigation';
 
 export default function BottomNav() {
   return (
-    <nav className="bottom-nav">
-      <NavLink to="/" className={({isActive}) => isActive ? 'active' : ''}>
-        <span style={{ fontSize: '1.5rem' }}>🏠</span>
-        <span>Home</span>
-      </NavLink>
-      <NavLink to="/community" className={({isActive}) => isActive ? 'active' : ''}>
-        <span style={{ fontSize: '1.5rem' }}>👥</span>
-        <span>Community</span>
-      </NavLink>
-      <NavLink to="/issues" className={({isActive}) => isActive ? 'active' : ''}>
-        <span style={{ fontSize: '1.5rem' }}>📋</span>
-        <span>Issues</span>
-      </NavLink>
-      <NavLink to="/events" className={({isActive}) => isActive ? 'active' : ''}>
-        <span style={{ fontSize: '1.5rem' }}>📅</span>
-        <span>Events</span>
-      </NavLink>
-      <NavLink to="/profile" className={({isActive}) => isActive ? 'active' : ''}>
-        <span style={{ fontSize: '1.5rem' }}>👤</span>
-        <span>Profile</span>
-      </NavLink>
+    <nav className="bottom-nav" aria-label="Mobile navigation">
+      {navigation.map(item => (
+        <NavLink key={item.to} to={item.to} end={item.to === '/dashboard'} className={({ isActive }) => isActive ? 'active' : ''}>
+          <Icon name={item.icon} size={20} />
+          <span>{item.to === '/updates' ? 'Updates' : item.to === '/notifications' ? 'Alerts' : item.to === '/profile' ? 'Profile' : item.label}</span>
+        </NavLink>
+      ))}
     </nav>
   );
 }
+
