@@ -8,10 +8,15 @@ import { announcements as initialAnnouncements } from '../data/announcements';
 import * as api from '../api/crowdsolveApi';
 
 const read = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  try { const saved = JSON.parse(localStorage.getItem(key)); return Array.isArray(saved) ? saved : fallback; }
   catch { return fallback; }
 };
 const persist = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const requests = {
+  issue: { add: api.saveIssue, update: api.updateIssue, delete: api.removeIssue },
+  post: { add: api.savePost, update: api.updatePost, delete: api.removePost }
+};
+let loadPromise = null;
 
 export const useAppStore = create((set, get) => ({
   issues: read('crowdsolve_issues', initialIssues),
@@ -20,17 +25,41 @@ export const useAppStore = create((set, get) => ({
   events: read('crowdsolve_events', initialEvents),
   announcements: read('crowdsolve_announcements', initialAnnouncements),
   notifications: read('crowdsolve_notifications', initialNotifications),
+  pending: read('crowdsolve_pending', []),
   loading: false,
   error: '',
   loadApp: async () => {
-    set({ loading: true, error: '' });
-    try {
-      const [issues, posts] = await Promise.all([api.getIssues(), api.getPosts()]);
-      persist('crowdsolve_issues', issues); persist('crowdsolve_posts', posts);
-      set({ issues, posts, loading: false });
-    } catch {
-      set({ loading: false, error: 'The local API is unavailable. Showing saved demo data.' });
-    }
+    if (loadPromise) return loadPromise;
+    loadPromise = (async () => {
+      set({ loading: true, error: '' });
+      try {
+        // Replay offline changes before accepting a fresh copy from the API.
+        while (get().pending.length) {
+          const change = get().pending[0];
+          await requests[change.collection][change.action](change.value);
+          const remaining = get().pending.slice(1);
+          persist('crowdsolve_pending', remaining);
+          set({ pending: remaining });
+        }
+        const [issues, posts] = await Promise.all([api.getIssues(), api.getPosts()]);
+        if (get().pending.length) {
+          set({ loading: false, error: 'New changes are saved locally. Retry to sync them.' });
+          return;
+        }
+        persist('crowdsolve_issues', issues); persist('crowdsolve_posts', posts);
+        set({ issues, posts, loading: false });
+      } catch {
+        set({ loading: false, error: 'The local API is unavailable. Showing saved demo data; pending changes will sync on retry.' });
+      }
+    })();
+    try { await loadPromise; } finally { loadPromise = null; }
+  },
+  syncChange: async (collection, action, value) => {
+    // Persist every write first, then send writes in their original order.
+    const pending = [...get().pending, { collection, action, value }];
+    persist('crowdsolve_pending', pending);
+    set({ pending });
+    await get().loadApp();
   },
   setIssues: (issues) => { persist('crowdsolve_issues', issues); set({ issues }); },
   setPosts: (posts) => { persist('crowdsolve_posts', posts); set({ posts }); },
@@ -41,27 +70,33 @@ export const useAppStore = create((set, get) => ({
   addNotification: (notification) => get().setNotifications([notification, ...get().notifications]),
   addIssue: async (issue) => {
     get().setIssues([issue, ...get().issues]);
-    try { await api.saveIssue(issue); } catch { /* local state remains available */ }
+    await get().syncChange('issue', 'add', issue);
   },
   addPost: async (post) => {
     get().setPosts([post, ...get().posts]);
-    try { await api.savePost(post); } catch { /* local state remains available */ }
+    await get().syncChange('post', 'add', post);
   },
   deleteIssue: async (id) => {
     get().setIssues(get().issues.filter(issue => issue.id !== id));
-    try { await api.removeIssue(id); } catch { /* local state remains available */ }
+    await get().syncChange('issue', 'delete', id);
   },
   deletePost: async (id) => {
     get().setPosts(get().posts.filter(post => post.id !== id));
-    try { await api.removePost(id); } catch { /* local state remains available */ }
+    await get().syncChange('post', 'delete', id);
   },
-  updateIssue: async (updatedIssue) => {
+  updateIssue: async (updatedIssue, actorName = 'Admin') => {
+    const previous = get().issues.find(issue => issue.id === updatedIssue.id);
+    if (previous && previous.status !== updatedIssue.status) {
+      const changedAt = new Date().toISOString();
+      updatedIssue = { ...updatedIssue, timeline: [...(previous.timeline || []), { status: updatedIssue.status, changedAt, changedBy: actorName }] };
+      get().addNotification({ id: `notification-${Date.now()}`, title: 'Issue status updated', message: `${updatedIssue.title} is now ${updatedIssue.status}.`, type: 'Issue', createdAt: changedAt, read: false });
+    }
     get().setIssues(get().issues.map(issue => issue.id === updatedIssue.id ? updatedIssue : issue));
-    try { await api.updateIssue(updatedIssue); } catch { /* local state remains available */ }
+    await get().syncChange('issue', 'update', updatedIssue);
   },
   updatePost: async (updatedPost) => {
     get().setPosts(get().posts.map(post => post.id === updatedPost.id ? updatedPost : post));
-    try { await api.updatePost(updatedPost); } catch { /* local state remains available */ }
+    await get().syncChange('post', 'update', updatedPost);
   },
   updateEvent: (updatedEvent) => get().setEvents(get().events.map(event => event.id === updatedEvent.id ? updatedEvent : event)),
   deleteEvent: (id) => get().setEvents(get().events.filter(event => event.id !== id)),
@@ -72,10 +107,6 @@ export const useAppStore = create((set, get) => ({
   updateIssueStatus: async (issueId, status, actorName) => {
     const issue = get().issues.find(item => String(item.id) === String(issueId));
     if (!issue) return;
-    const entry = { status, changedAt: new Date().toISOString(), changedBy: actorName };
-    const updated = { ...issue, status, timeline: [...(issue.timeline || []), entry] };
-    get().setIssues(get().issues.map(item => item.id === issue.id ? updated : item));
-    try { await api.updateIssue(updated); } catch { /* local state remains available */ }
-    get().addNotification({ id: `notification-${Date.now()}`, title: 'Issue status updated', message: `${issue.title} is now ${status}.`, type: 'Issue', createdAt: entry.changedAt, read: false });
+    await get().updateIssue({ ...issue, status }, actorName);
   }
 }));
