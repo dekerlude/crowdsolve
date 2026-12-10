@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import BottomNav from './components/layout/BottomNav';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -63,19 +63,25 @@ function AppContent() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/admin-signup" element={<AdminSignup />} />
                 <Route path="/" element={<Landing />} />
-                <Route path="/dashboard" element={<PrivatePage><Home /></PrivatePage>} />
-                <Route path="/admin" element={<PrivatePage adminOnly><AdminDashboard /></PrivatePage>} />
-                <Route path="/community" element={<PrivatePage><Community /></PrivatePage>} />
-                <Route path="/issues" element={<PrivatePage><Issues /></PrivatePage>} />
-                <Route path="/issues/:id" element={<PrivatePage><IssueDetail /></PrivatePage>} />
-                <Route path="/report-issue" element={<PrivatePage><ReportIssue /></PrivatePage>} />
-                <Route path="/events" element={<PrivatePage><Events /></PrivatePage>} />
-                <Route path="/events/:id" element={<PrivatePage><EventDetail /></PrivatePage>} />
-                <Route path="/polls" element={<PrivatePage><Polls /></PrivatePage>} />
-                <Route path="/updates" element={<PrivatePage><Updates /></PrivatePage>} />
-                <Route path="/notifications" element={<PrivatePage><Notifications /></PrivatePage>} />
-                <Route path="/profile" element={<PrivatePage><Profile /></PrivatePage>} />
-                <Route path="*" element={<PrivatePage><NotFound /></PrivatePage>} />
+                <Route element={<PrivatePage><Outlet /></PrivatePage>}>
+                  <Route path="/dashboard" element={<Home />} />
+                  <Route path="/admin" element={<PrivatePage adminOnly><AdminDashboard /></PrivatePage>} />
+                  <Route path="/community" element={<Community />} />
+                  <Route path="/issues">
+                    <Route index element={<Issues />} />
+                    <Route path=":id" element={<IssueDetail />} />
+                  </Route>
+                  <Route path="/report-issue" element={<ReportIssue />} />
+                  <Route path="/events">
+                    <Route index element={<Events />} />
+                    <Route path=":id" element={<EventDetail />} />
+                  </Route>
+                  <Route path="/polls" element={<Polls />} />
+                  <Route path="/updates" element={<Updates />} />
+                  <Route path="/notifications" element={<Notifications />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
               </Routes>
             </Suspense>
           </ErrorBoundary>
