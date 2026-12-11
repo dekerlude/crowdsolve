@@ -1,3 +1,4 @@
+import { isNotificationRead } from '../data/notifications';
 import { useState } from 'react';
 import Card from '../components/common/Card';
 import CategoryBadge from '../components/common/CategoryBadge';
@@ -13,22 +14,22 @@ export default function Notifications() {
   const notifications = useAppStore(state => state.notifications);
   const setNotifications = useAppStore(state => state.setNotifications);
   const toast = useToast();
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const [editTarget, setEditTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const markAsRead = (notificationId) => setNotifications(notifications.map(item => item.id === notificationId ? { ...item, read: true } : item));
-  const markAllAsRead = () => { setNotifications(notifications.map(item => ({ ...item, read: true }))); toast('All notifications marked as read'); };
-  const unreadCount = notifications.filter(item => !item.read).length;
+  const markAsRead = (notificationId) => setNotifications(notifications.map(item => item.id === notificationId ? { ...item, readBy: [...new Set([...(item.readBy || (item.read ? ['user-001'] : [])), user.id])] } : item));
+  const markAllAsRead = () => { setNotifications(notifications.map(item => ({ ...item, readBy: [...new Set([...(item.readBy || (item.read ? ['user-001'] : [])), user.id])] }))); toast('All notifications marked as read'); };
+  const unreadCount = notifications.filter(item => !isNotificationRead(item, user.id)).length;
 
   return <div style={{ position: 'relative' }}>
     <PageHeader title="You’re in the loop." description={unreadCount ? `You have ${unreadCount} unread ${unreadCount === 1 ? 'notification' : 'notifications'}. Here’s what’s new.` : 'You’re all caught up. Your neighborhood updates live here.'} eyebrow="NOTIFICATIONS">
       {unreadCount > 0 && <Button variant="text" onClick={markAllAsRead}>Mark all read</Button>}
     </PageHeader>
     {!notifications.length ? <Card className="text-center"><p className="body-large text-on-surface-variant" style={{ padding: '24px 0' }}>You have no notifications.</p></Card> : notifications.map(notification => (
-      <Card key={notification.id} interactive={!notification.read} style={{ borderLeft: !notification.read ? '4px solid var(--md-primary)' : '4px solid transparent', backgroundColor: !notification.read ? 'var(--md-surface-container-high)' : 'var(--md-surface-container)' }} onClick={() => !notification.read && markAsRead(notification.id)}>
+      <Card key={notification.id} interactive={!isNotificationRead(notification, user.id)} style={{ borderLeft: !isNotificationRead(notification, user.id) ? '4px solid var(--md-primary)' : '4px solid transparent', backgroundColor: !isNotificationRead(notification, user.id) ? 'var(--md-surface-container-high)' : 'var(--md-surface-container)' }} onClick={() => !isNotificationRead(notification, user.id) && markAsRead(notification.id)}>
         <div className="flex justify-between items-center mb-2"><CategoryBadge category={notification.type} /><small className="label-medium text-on-surface-variant">{new Date(notification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div>
-        <h4 className="title-large mb-1" style={{ fontWeight: !notification.read ? '700' : '500' }}>{notification.title}</h4>
+        <h4 className="title-large mb-1" style={{ fontWeight: !isNotificationRead(notification, user.id) ? '700' : '500' }}>{notification.title}</h4>
         <p className="body-medium text-on-surface-variant">{notification.message}</p>
         {role === 'Admin' && <div className="card-actions"><Button variant="outline" onClick={event => { event.stopPropagation(); setEditTarget(notification); }}>Edit</Button><Button variant="outline" onClick={event => { event.stopPropagation(); setDeleteTarget(notification); }}>Delete</Button></div>}
       </Card>

@@ -24,3 +24,6 @@ export const initialNotifications = [
     createdAt: "2026-08-20T14:25:00"
   }
 ];
+
+export const isNotificationRead = (notification, userId) =>
+  notification.readBy ? notification.readBy.includes(userId) : Boolean(notification.read && userId === 'user-001');
