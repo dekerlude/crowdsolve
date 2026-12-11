@@ -39,6 +39,7 @@ export default function Events() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (role !== 'Admin') return;
     if (!newEvent.title.trim() || !newEvent.date.trim()) return;
     setEvents([{ ...newEvent, id: `event-${Date.now()}`, interestedCount: 0, isInterested: false, isInterestedBy: [] }, ...events]);
     setNewEvent(emptyEvent);
@@ -48,9 +49,9 @@ export default function Events() {
 
   return <div style={{ position: 'relative' }}>
     <PageHeader title="Good times, close to home." description="Meet up, join in, and make a few memories with your neighbors." eyebrow="COMMUNITY EVENTS">
-      <Button variant="primary" onClick={() => setShowForm(!showForm)}><Icon name={showForm ? 'close' : 'plus'} size={17} />{showForm ? 'Cancel' : 'Add event'}</Button>
+      {role === 'Admin' && <Button variant="primary" onClick={() => setShowForm(!showForm)}><Icon name={showForm ? 'close' : 'plus'} size={17} />{showForm ? 'Cancel' : 'Add event'}</Button>}
     </PageHeader>
-    {showForm && <Card style={{ marginBottom: '24px', border: '1px solid var(--md-primary)' }}>
+    {role === 'Admin' && showForm && <Card style={{ marginBottom: '24px', border: '1px solid var(--md-primary)' }}>
       <h3 className="title-large mb-4">Create New Event</h3>
       <form onSubmit={handleSubmit}>
         <Input label="Event Title" name="title" value={newEvent.title} onChange={handleChange} required />
