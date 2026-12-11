@@ -34,12 +34,12 @@ export default function AdminSignup() {
     event.preventDefault();
     const nextErrors = {};
     if (form.name.trim().length < 2) nextErrors.name = 'Enter your full name.';
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) nextErrors.email = 'Enter a valid email address.';
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) nextErrors.email = 'Enter a valid email address.';
     if (!form.block.trim()) nextErrors.block = 'Block is required.';
     if (form.apartment.trim().length < 2) nextErrors.apartment = 'Apartment number is required.';
     if (form.password.length < 6) nextErrors.password = 'Use at least 6 characters.';
     if (form.confirmPassword !== form.password) nextErrors.confirmPassword = 'Passwords do not match.';
-    if (!form.adminCode) nextErrors.adminCode = 'Admin code is required.';
+    if (!/^\d{5}$/.test(form.adminCode)) nextErrors.adminCode = 'Enter the 5-digit admin code.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -69,20 +69,20 @@ export default function AdminSignup() {
         <h2>Create an Admin account</h2>
         <p>Enter your details and the code provided by community management.</p>
         <form onSubmit={submit} noValidate>
-          <Input label="Full name" name="name" autoComplete="name" value={form.name} onChange={change} />
-          {errors.name && <p className="field-error">{errors.name}</p>}
-          <Input label="Email address" name="email" type="email" autoComplete="email" value={form.email} onChange={change} />
-          {errors.email && <p className="field-error">{errors.email}</p>}
+          <Input label="Full name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "auth-name-error" : undefined} value={form.name} onChange={change} />
+          {errors.name && <p id="auth-name-error" className="field-error" role="alert">{errors.name}</p>}
+          <Input label="Email address" name="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "auth-email-error" : undefined} value={form.email} onChange={change} />
+          {errors.email && <p id="auth-email-error" className="field-error" role="alert">{errors.email}</p>}
           <div className="auth-form-grid">
-            <div><Input label="Block" name="block" value={form.block} onChange={change} />{errors.block && <p className="field-error">{errors.block}</p>}</div>
-            <div><Input label="Apartment" name="apartment" value={form.apartment} onChange={change} />{errors.apartment && <p className="field-error">{errors.apartment}</p>}</div>
+            <div><Input label="Block" name="block" aria-invalid={Boolean(errors.block)} aria-describedby={errors.block ? "auth-block-error" : undefined} value={form.block} onChange={change} />{errors.block && <p id="auth-block-error" className="field-error" role="alert">{errors.block}</p>}</div>
+            <div><Input label="Apartment" name="apartment" aria-invalid={Boolean(errors.apartment)} aria-describedby={errors.apartment ? "auth-apartment-error" : undefined} value={form.apartment} onChange={change} />{errors.apartment && <p id="auth-apartment-error" className="field-error" role="alert">{errors.apartment}</p>}</div>
           </div>
           <div className="auth-form-grid">
-            <div><Input label="Password" name="password" type="password" autoComplete="new-password" value={form.password} onChange={change} />{errors.password && <p className="field-error">{errors.password}</p>}</div>
-            <div><Input label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" value={form.confirmPassword} onChange={change} />{errors.confirmPassword && <p className="field-error">{errors.confirmPassword}</p>}</div>
+            <div><Input label="Password" name="password" type="password" autoComplete="new-password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "auth-password-error" : undefined} value={form.password} onChange={change} />{errors.password && <p id="auth-password-error" className="field-error" role="alert">{errors.password}</p>}</div>
+            <div><Input label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? "auth-confirmPassword-error" : undefined} value={form.confirmPassword} onChange={change} />{errors.confirmPassword && <p id="auth-confirmPassword-error" className="field-error" role="alert">{errors.confirmPassword}</p>}</div>
           </div>
-          <div className="admin-code-field"><Input label="Admin code" name="adminCode" type="password" inputMode="numeric" placeholder="Enter the 5-digit code" value={form.adminCode} onChange={change} /></div>
-          {errors.adminCode && <p className="field-error">{errors.adminCode}</p>}
+          <div className="admin-code-field"><Input label="Admin code" name="adminCode" type="password" inputMode="numeric" placeholder="Enter the 5-digit code" aria-invalid={Boolean(errors.adminCode)} aria-describedby={errors.adminCode ? "auth-adminCode-error" : undefined} value={form.adminCode} onChange={change} /></div>
+          {errors.adminCode && <p id="auth-adminCode-error" className="field-error" role="alert">{errors.adminCode}</p>}
           {errors.form && <div className="auth-error">{errors.form}</div>}
           <Button type="submit" variant="primary" className="full-width"><Icon name="shield" size={16} /> Create Admin account</Button>
           <Link className="admin-signup-link" to="/login">← Back to regular login</Link>
