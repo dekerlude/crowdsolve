@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import Button from './Button';
 
+// Catch rendering failures and let the user try the page again.
 export default class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
   static getDerivedStateFromError() { return { failed: true }; }
