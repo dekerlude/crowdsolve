@@ -1,3 +1,4 @@
+import { isNotificationRead } from '../../data/notifications';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Avatar from '../common/Avatar';
@@ -8,6 +9,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { navigation } from './navigation';
 import { useToast } from '../../context/ToastContext';
 
+// Show navigation and management links according to the signed-in role.
 export default function Navbar() {
   const { user, role, logout } = useAuth();
   const { dark, toggleTheme } = useTheme();
@@ -16,7 +18,7 @@ export default function Navbar() {
   const toast = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
   const notifications = useAppStore(state => state.notifications);
-  const unread = notifications.filter(item => !item.read).length;
+  const unread = notifications.filter(item => !isNotificationRead(item, user.id)).length;
   const currentPage = navigation.find(item => item.to === pathname)?.label
     || (pathname.startsWith('/issues/') ? 'Issue details' : pathname.startsWith('/events/') ? 'Event details'
     : pathname === '/report-issue' ? 'Report an issue' : pathname === '/admin' ? 'Admin dashboard' : 'Your account');
