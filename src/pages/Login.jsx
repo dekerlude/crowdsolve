@@ -86,7 +86,7 @@ export default function Login() {
     navigate(destination, { replace: true });
   };
 
-  const useDemoAccount = (email, password) => {
+  const fillDemoAccount = (email, password) => {
     setMode('login');
     setLoginData({ email, password });
     setErrors({});
@@ -150,12 +150,12 @@ export default function Login() {
 
             <div className="demo-accounts">
               <div className="demo-heading"><span>Presentation accounts</span></div>
-              <button type="button" className="demo-account" onClick={() => useDemoAccount('resident@crowdsolve.com', 'resident123')}>
+              <button type="button" className="demo-account" onClick={() => fillDemoAccount('resident@crowdsolve.com', 'resident123')}>
                 <span className="demo-icon resident"><Icon name="profile" size={18} /></span>
                 <span><strong>Resident demo</strong><small>resident@crowdsolve.com · resident123</small></span>
                 <Icon name="chevron" size={15} />
               </button>
-              <button type="button" className="demo-account" onClick={() => useDemoAccount('admin@crowdsolve.com', 'admin123')}>
+              <button type="button" className="demo-account" onClick={() => fillDemoAccount('admin@crowdsolve.com', 'admin123')}>
                 <span className="demo-icon admin"><Icon name="shield" size={18} /></span>
                 <span><strong>Admin demo</strong><small>admin@crowdsolve.com · admin123</small></span>
                 <Icon name="chevron" size={15} />
