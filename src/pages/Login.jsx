@@ -26,6 +26,7 @@ export default function Login() {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  // Return to the protected page that sent the user here.
   const destination = location.state?.from || '/dashboard';
 
   const setMode = (nextMode) => {
@@ -40,6 +41,7 @@ export default function Login() {
   const validateLogin = () => {
     const nextErrors = {};
     if (!loginData.email.trim()) nextErrors.email = 'Email is required.';
+    else if (!/^\S+@\S+\.\S+$/.test(loginData.email.trim())) nextErrors.email = 'Enter a valid email address.';
     if (!loginData.password) nextErrors.password = 'Password is required.';
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -48,7 +50,7 @@ export default function Login() {
   const validateSignup = () => {
     const nextErrors = {};
     if (signupData.name.trim().length < 2) nextErrors.name = 'Enter your full name.';
-    if (!/^\S+@\S+\.\S+$/.test(signupData.email)) nextErrors.email = 'Enter a valid email address.';
+    if (!/^\S+@\S+\.\S+$/.test(signupData.email.trim())) nextErrors.email = 'Enter a valid email address.';
     if (signupData.password.length < 6) nextErrors.password = 'Use at least 6 characters.';
     if (signupData.confirmPassword !== signupData.password) nextErrors.confirmPassword = 'Passwords do not match.';
     if (!signupData.block.trim()) nextErrors.block = 'Block is required.';
@@ -85,7 +87,7 @@ export default function Login() {
     navigate(destination, { replace: true });
   };
 
-  const useDemoAccount = (email, password) => {
+  const fillDemoAccount = (email, password) => {
     setMode('login');
     setLoginData({ email, password });
     setErrors({});
@@ -140,21 +142,21 @@ export default function Login() {
 
         {mode === 'login' ? (
           <form onSubmit={submitLogin} noValidate>
-            <Input label="Email address" type="email" autoComplete="email" placeholder="you@example.com" value={loginData.email} onChange={event => setLoginData({ ...loginData, email: event.target.value })} />
-            {errors.email && <p className="field-error">{errors.email}</p>}
-            <Input label="Password" type="password" autoComplete="current-password" placeholder="Enter your password" value={loginData.password} onChange={event => setLoginData({ ...loginData, password: event.target.value })} />
-            {errors.password && <p className="field-error">{errors.password}</p>}
+            <Input label="Email address" type="email" autoComplete="email" placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "auth-email-error" : undefined} value={loginData.email} onChange={event => setLoginData({ ...loginData, email: event.target.value })} />
+            {errors.email && <p id="auth-email-error" className="field-error" role="alert">{errors.email}</p>}
+            <Input label="Password" type="password" autoComplete="current-password" placeholder="Enter your password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "auth-password-error" : undefined} value={loginData.password} onChange={event => setLoginData({ ...loginData, password: event.target.value })} />
+            {errors.password && <p id="auth-password-error" className="field-error" role="alert">{errors.password}</p>}
             {errors.form && <div className="auth-error" role="alert">{errors.form}</div>}
             <Button type="submit" variant="primary" className="full-width">Log in <Icon name="arrow" size={17} /></Button>
 
             <div className="demo-accounts">
-              <div className="demo-heading"><span>Presentation accounts</span></div>
-              <button type="button" className="demo-account" onClick={() => useDemoAccount('resident@crowdsolve.com', 'resident123')}>
+              <div className="demo-heading"><span>Demo accounts</span></div>
+              <button type="button" className="demo-account" onClick={() => fillDemoAccount('resident@crowdsolve.com', 'resident123')}>
                 <span className="demo-icon resident"><Icon name="profile" size={18} /></span>
                 <span><strong>Resident demo</strong><small>resident@crowdsolve.com · resident123</small></span>
                 <Icon name="chevron" size={15} />
               </button>
-              <button type="button" className="demo-account" onClick={() => useDemoAccount('admin@crowdsolve.com', 'admin123')}>
+              <button type="button" className="demo-account" onClick={() => fillDemoAccount('admin@crowdsolve.com', 'admin123')}>
                 <span className="demo-icon admin"><Icon name="shield" size={18} /></span>
                 <span><strong>Admin demo</strong><small>admin@crowdsolve.com · admin123</small></span>
                 <Icon name="chevron" size={15} />
@@ -164,28 +166,28 @@ export default function Login() {
           </form>
         ) : (
           <form onSubmit={submitSignup} noValidate>
-            <Input label="Full name" type="text" autoComplete="name" placeholder="Your full name" value={signupData.name} onChange={event => setSignupData({ ...signupData, name: event.target.value })} />
-            {errors.name && <p className="field-error">{errors.name}</p>}
-            <Input label="Email address" type="email" autoComplete="email" placeholder="you@example.com" value={signupData.email} onChange={event => setSignupData({ ...signupData, email: event.target.value })} />
-            {errors.email && <p className="field-error">{errors.email}</p>}
+            <Input label="Full name" type="text" autoComplete="name" placeholder="Your full name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "auth-name-error" : undefined} value={signupData.name} onChange={event => setSignupData({ ...signupData, name: event.target.value })} />
+            {errors.name && <p id="auth-name-error" className="field-error" role="alert">{errors.name}</p>}
+            <Input label="Email address" type="email" autoComplete="email" placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "auth-email-error" : undefined} value={signupData.email} onChange={event => setSignupData({ ...signupData, email: event.target.value })} />
+            {errors.email && <p id="auth-email-error" className="field-error" role="alert">{errors.email}</p>}
             <div className="auth-form-grid">
               <div>
-                <Input label="Block" type="text" placeholder="B" value={signupData.block} onChange={event => setSignupData({ ...signupData, block: event.target.value })} />
-                {errors.block && <p className="field-error">{errors.block}</p>}
+                <Input label="Block" type="text" placeholder="B" aria-invalid={Boolean(errors.block)} aria-describedby={errors.block ? "auth-block-error" : undefined} value={signupData.block} onChange={event => setSignupData({ ...signupData, block: event.target.value })} />
+                {errors.block && <p id="auth-block-error" className="field-error" role="alert">{errors.block}</p>}
               </div>
               <div>
-                <Input label="Apartment" type="text" placeholder="B-302" value={signupData.apartment} onChange={event => setSignupData({ ...signupData, apartment: event.target.value })} />
-                {errors.apartment && <p className="field-error">{errors.apartment}</p>}
+                <Input label="Apartment" type="text" placeholder="B-302" aria-invalid={Boolean(errors.apartment)} aria-describedby={errors.apartment ? "auth-apartment-error" : undefined} value={signupData.apartment} onChange={event => setSignupData({ ...signupData, apartment: event.target.value })} />
+                {errors.apartment && <p id="auth-apartment-error" className="field-error" role="alert">{errors.apartment}</p>}
               </div>
             </div>
             <div className="auth-form-grid">
               <div>
-                <Input label="Password" type="password" autoComplete="new-password" placeholder="At least 6 characters" value={signupData.password} onChange={event => setSignupData({ ...signupData, password: event.target.value })} />
-                {errors.password && <p className="field-error">{errors.password}</p>}
+                <Input label="Password" type="password" autoComplete="new-password" placeholder="At least 6 characters" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "auth-password-error" : undefined} value={signupData.password} onChange={event => setSignupData({ ...signupData, password: event.target.value })} />
+                {errors.password && <p id="auth-password-error" className="field-error" role="alert">{errors.password}</p>}
               </div>
               <div>
-                <Input label="Confirm password" type="password" autoComplete="new-password" placeholder="Repeat password" value={signupData.confirmPassword} onChange={event => setSignupData({ ...signupData, confirmPassword: event.target.value })} />
-                {errors.confirmPassword && <p className="field-error">{errors.confirmPassword}</p>}
+                <Input label="Confirm password" type="password" autoComplete="new-password" placeholder="Repeat password" aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={errors.confirmPassword ? "auth-confirmPassword-error" : undefined} value={signupData.confirmPassword} onChange={event => setSignupData({ ...signupData, confirmPassword: event.target.value })} />
+                {errors.confirmPassword && <p id="auth-confirmPassword-error" className="field-error" role="alert">{errors.confirmPassword}</p>}
               </div>
             </div>
             <p className="resident-note"><Icon name="shield" size={15} /> New accounts receive Resident access. Admin access is assigned by community management.</p>

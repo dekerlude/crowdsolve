@@ -8,6 +8,7 @@ import Input from '../components/common/Input';
 import PageHeader from '../components/common/PageHeader';
 import { useToast } from '../context/ToastContext';
 
+// Keep an editable copy so Cancel can restore the saved profile.
 export default function Profile() {
   const { user, updateProfile } = useAuth();
   const toast = useToast();
@@ -29,6 +30,10 @@ export default function Profile() {
       block: profileData.block.trim().toUpperCase(),
       apartment: profileData.apartment.trim().toUpperCase()
     };
+    if (changes.name.length < 2 || !changes.block || !changes.apartment) {
+      toast('Enter a name, block and apartment before saving.');
+      return;
+    }
     updateProfile(changes);
     setProfileData({ ...profileData, ...changes });
     toast('Profile updated');
@@ -87,7 +92,7 @@ export default function Profile() {
             
             <div className="flex gap-4 mt-4 justify-center">
               <Button type="submit" variant="primary">Save Changes</Button>
-              <Button type="button" variant="outline" onClick={() => setIsEditing(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => { setProfileData(user); setIsEditing(false); }}>Cancel</Button>
             </div>
           </form>
         )}

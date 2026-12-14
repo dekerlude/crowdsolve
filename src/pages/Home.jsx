@@ -1,9 +1,11 @@
+import { isNotificationRead } from '../data/notifications';
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/common/Icon';
 import StatusBadge from '../components/common/StatusBadge';
+import DashboardStats from '../components/common/DashboardStats';
 
 const relativeTime = (date, now) => {
   const seconds = Math.max(0, Math.floor((now - new Date(date)) / 1000));
@@ -34,6 +36,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    // Cancel the weather request when leaving the page or retrying it.
     const controller = new AbortController();
     setWeatherStatus('loading');
     fetch('https://api.open-meteo.com/v1/forecast?latitude=30.48&longitude=76.59&current=temperature_2m,weather_code', { signal: controller.signal })
@@ -58,7 +61,7 @@ export default function Home() {
   const resolved = issues.filter(issue => issue.status === 'Resolved').length;
   const openIssues = issues.filter(issue => issue.status !== 'Resolved');
   const highPriority = openIssues.filter(issue => issue.severity === 'High').length;
-  const unreadNotifications = notifications.filter(item => !item.read).length;
+  const unreadNotifications = notifications.filter(item => !isNotificationRead(item, user.id)).length;
   const daysToNextEvent = nextEvent
     ? Math.max(0, Math.ceil((new Date(`${nextEvent.date}T${nextEvent.time || '23:59'}`) - now) / 86400000))
     : null;
@@ -88,12 +91,12 @@ export default function Home() {
       to: '/updates',
     })),
   ].filter(item => item.time).sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 4);
-  const stats = [
+  const stats = useMemo(() => [
     { label: 'Open issues', value: issues.length - resolved, note: 'Let’s get them sorted', icon: 'issues', color: 'orange', to: '/issues' },
     { label: 'Issues resolved', value: resolved, note: 'Progress we made together', icon: 'check', color: 'green', to: '/issues' },
     { label: 'Community posts', value: posts.length, note: 'Conversations that connect', icon: 'community', color: 'blue', to: '/community' },
     { label: 'Upcoming events', value: upcomingEvents.length, note: 'Something to look forward to', icon: 'events', color: 'violet', to: '/events' },
-  ];
+  ], [issues, posts, upcomingEvents.length, resolved]);
 
   return (
     <div className="dashboard">
@@ -140,15 +143,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="stats-grid" aria-label="Community at a glance">
-        {stats.map(stat => (
-          <Link to={stat.to} className="stat-card" key={stat.label}>
-            <div className="stat-top"><span>{stat.label}</span><span className={`stat-icon ${stat.color}`}><Icon name={stat.icon} size={20} /></span></div>
-            <strong className="stat-value">{stat.value.toString().padStart(2, '0')}</strong>
-            <span className="stat-note">{stat.note}</span>
-          </Link>
-        ))}
-      </section>
+      <DashboardStats stats={stats} />
 
       <div className="dashboard-columns">
         <div className="dashboard-main">

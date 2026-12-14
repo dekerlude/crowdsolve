@@ -10,6 +10,7 @@ import AdminEditModal from '../components/common/AdminEditModal';
 import ConfirmModal from '../components/common/ConfirmModal';
 import Icon from '../components/common/Icon';
 
+// The route id selects one event from the shared list.
 export default function EventDetail() {
   const { id } = useParams();
   const navigate = useNavigate();

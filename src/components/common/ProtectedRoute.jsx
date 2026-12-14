@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
+// Redirect guests to login and keep admin pages restricted by role.
 export function ProtectedRoute({ children, adminOnly = false }) {
   const { user, role } = useAuth();
   const location = useLocation();

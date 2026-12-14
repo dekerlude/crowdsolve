@@ -5,6 +5,7 @@ import Card from '../components/common/Card';
 import PageHeader from '../components/common/PageHeader';
 import Icon from '../components/common/Icon';
 
+// Build the summary and chart from current issue data.
 export default function AdminDashboard() {
   const issues = useAppStore(state => state.issues);
   const posts = useAppStore(state => state.posts);

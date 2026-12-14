@@ -342,17 +342,6 @@
         }
       ],
       "createdAt": "2026-08-20T14:20:00"
-    },
-    {
-      "id": "XmTrNFM7nxQ",
-      "authorId": "user-001",
-      "authorName": "arpit",
-      "authorBlock": "B",
-      "content": "wushang clan",
-      "category": "Help",
-      "likes": 0,
-      "commentList": [],
-      "createdAt": "2026-10-22T13:37:12.188Z"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

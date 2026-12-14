@@ -7,6 +7,7 @@ export default function Card({
   onClick,
   ...props 
 }) {
+  // Clickable cards also respond to Enter and Space.
   const handleKeyDown = (event) => {
     if (!onClick || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();

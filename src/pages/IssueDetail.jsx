@@ -33,6 +33,7 @@ export default function IssueDetail() {
     toast('Issue status updated and notification sent');
   };
 
+  // Replace the issue through the store so comments also enter the API queue.
   const addComment = async (text) => {
     await updateIssue({ ...issue, commentList: [...(issue.commentList || []), { id: `comment-${Date.now()}`, authorName: user.name, content: text, createdAt: new Date().toISOString() }] });
     toast('Comment added');

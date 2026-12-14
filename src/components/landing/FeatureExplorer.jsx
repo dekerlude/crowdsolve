@@ -22,6 +22,7 @@ export default function FeatureExplorer({ user }) {
   const votes = [24 + (vote === 0 ? 1 : 0), 16 + (vote === 1 ? 1 : 0)];
   const totalVotes = votes[0] + votes[1];
 
+  // Follow the usual keyboard controls for a horizontal tab list.
   const switchWithKeyboard = (event, index) => {
     let next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % features.length;

@@ -5,6 +5,7 @@ const ACCOUNTS_KEY = 'crowdsolve_accounts';
 const SESSION_KEY = 'crowdsolve_user';
 const ADMIN_CODE = '98765';
 
+// Demo accounts and sessions live in this browser. Production auth needs a server.
 const demoAccounts = [
   {
     id: 'user-001',

@@ -13,6 +13,7 @@ import PageHeader from '../components/common/PageHeader';
 const categories = ['General', 'Maintenance', 'Security', 'Event', 'Electricity'];
 const emptyUpdate = { title: '', category: 'General', content: '', priority: 'Normal' };
 
+// Residents read announcements; admins can publish and edit them.
 export default function Updates() {
   const announcements = useAppStore(state => state.announcements);
   const setAnnouncements = useAppStore(state => state.setAnnouncements);

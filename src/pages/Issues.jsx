@@ -14,6 +14,7 @@ import Icon from '../components/common/Icon';
 
 const issueCategories = ['Water', 'Electricity', 'Maintenance', 'Cleanliness', 'Security', 'Parking', 'Other'];
 
+// Filter and sort the shared issues without changing the original list.
 export default function Issues() {
   const issues = useAppStore(state => state.issues);
   const updateIssue = useAppStore(state => state.updateIssue);
