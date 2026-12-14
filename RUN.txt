@@ -1,0 +1,61 @@
+CrowdSolve
+
+Requirements
+Node.js 22.12 or later and npm. Use Node 22 LTS or Node 24 LTS.
+An internet connection is needed for the first dependency installation.
+
+Run locally
+1. Extract the ZIP and open the CrowdSolve folder in VS Code.
+2. Open Terminal > New Terminal in VS Code.
+3. Run: npm ci
+4. Run: npm run dev
+5. Open the Vite address printed in the terminal, usually http://localhost:5173.
+
+The dev command starts both the frontend and the JSON REST API.
+The API uses port 3001 and saves issues and posts in db.json.
+Keep this terminal open. Press Ctrl+C to stop both services.
+If either port is already in use, stop the earlier copy before starting again.
+Do not open index.html directly; the app needs the Vite server.
+
+Accounts
+Resident: resident@crowdsolve.com / resident123
+Admin: admin@crowdsolve.com / admin123
+Admin registration code: 98765
+These are public demo credentials. Accounts and role checks use browser storage.
+
+Checks
+npm test         Run the React and store regression tests.
+npm run lint     Check JavaScript and JSX.
+npm run build    Create the production frontend in dist.
+
+Production preview
+Run npm run api in one terminal and npm run preview in a second terminal
+(after npm run build). Preview alone does not start the REST API.
+For a hosted API, set VITE_API_URL before building; see .env.example.
+Vercel routing configuration is included for direct page visits.
+
+Data and behavior
+Issues and posts save locally first and sync with the API. If the API is
+unavailable, changes remain queued in browser storage; use Retry to sync.
+Events, polls, announcements, notifications, accounts and theme are stored
+in the current browser. This is a frontend prototype with a demo REST API;
+it does not provide server-enforced authentication or multiuser conflict handling.
+Weather uses Open-Meteo and needs internet access. System fonts are used if
+Google Fonts cannot load. Photos on reports must be under 500 KB.
+
+Project layout
+src/pages         Route screens
+src/components    Shared controls, navigation and landing previews
+src/context       Authentication, theme and toast providers
+src/store         Shared state and queued API writes
+src/api           Axios requests
+src/hooks         Shared search behavior
+src/data          Starter records
+src/test          Regression tests
+public            Icons
+
+db.json           Local REST API data
+package-lock.json Locked dependencies for npm ci
+
+Dependencies and dist are intentionally omitted from this source archive.
+Each person installs dependencies on their own machine using npm ci.
