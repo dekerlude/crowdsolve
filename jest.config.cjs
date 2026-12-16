@@ -1,4 +1,5 @@
 module.exports = {
+  roots: ['<rootDir>/src'],
   modulePathIgnorePatterns: ['<rootDir>/output/', '<rootDir>/tmp/', '<rootDir>/dist/'],
   testEnvironment: 'jsdom',
   setupFiles: ['<rootDir>/src/test/polyfills.cjs'],
